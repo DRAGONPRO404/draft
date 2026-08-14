@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RukHee & HeeDeng Clip Stream - เว็บดูคลิป HD Multi-Source Player</title>
+  <meta name="description" content="แอปพลิเคชันดูคลิปวิดีโอ รวมเว็บ RukHee.com และ HeeDeng.com ลื่นไหล ธีมมืดทรงพลัง">
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-dark">
+
+  <!-- Top Navbar -->
+  <header class="navbar">
+    <div class="navbar-container">
+      <div class="brand" id="brand-logo">
+        <div class="logo-icon"><i class="fa-solid fa-play"></i></div>
+        <div class="brand-text">
+          <span class="highlight">Clip</span> Stream Hub
+        </div>
+      </div>
+
+      <!-- Source Selector Chips -->
+      <div class="source-selector" id="source-selector">
+        <button class="source-chip active" data-source="all">🔥⚡ รวมทั้งหมด</button>
+        <button class="source-chip" data-source="rukhee">🔥 รักหี.com</button>
+        <button class="source-chip" data-source="heedeng">⚡ หีเด้ง.com</button>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="search-input" placeholder="ค้นหาคลิปยั่วๆ, Onlyfans, คลิปหลุด..." autocomplete="off">
+        <button id="clear-search-btn" class="clear-btn hidden"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="nav-links">
+        <button class="nav-btn active" data-tab="home"><i class="fa-solid fa-house"></i> หน้าแรก</button>
+        <button class="nav-btn" data-tab="favorites"><i class="fa-solid fa-heart"></i> รายการโปรด <span id="fav-count-badge" class="badge">0</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Category Scroll Bar -->
+  <div class="category-bar">
+    <div class="category-container" id="category-list">
+      <button class="category-chip active" data-cat="">🔥 ทั้งหมด</button>
+      <!-- Categories rendered dynamically per selected source -->
+    </div>
+  </div>
+
+  <main class="main-layout">
+    <!-- Active Search / Filter Status Banner -->
+    <div id="filter-status" class="filter-status hidden">
+      <span id="filter-text">กำลังค้นหา: ...</span>
+      <button id="reset-filter-btn" class="btn-sm"><i class="fa-solid fa-rotate-left"></i> ล้างการค้นหา</button>
+    </div>
+
+    <!-- Featured Banner / Hero Section -->
+    <section id="hero-section" class="hero-section">
+      <div class="hero-card" id="hero-card">
+        <div class="hero-skeleton">
+          <div class="skeleton-img"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Video Grid Title -->
+    <div class="section-header">
+      <h2 id="section-title"><i class="fa-solid fa-fire text-primary"></i> คลิปวิดีโอล่าสุด (<span id="source-name-display">รวม 2 เว็บ</span>)</h2>
+      <span class="count-badge" id="video-count">0 คลิป</span>
+    </div>
+
+    <!-- Video Grid -->
+    <section class="video-grid" id="video-grid">
+      <!-- Skeletons rendered by default -->
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+    </section>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="empty-state hidden">
+      <i class="fa-regular fa-folder-open empty-icon"></i>
+      <h3>ไม่พบวิดีโอที่ค้นหา</h3>
+      <p>ลองค้นหาด้วยคำอื่น หรือคลิกดูหมวดหมู่ทั้งหมด</p>
+      <button class="btn-primary" onclick="app.resetSearch()">ดูคลิปทั้งหมด</button>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" id="pagination">
+      <button id="prev-page-btn" class="page-btn" disabled><i class="fa-solid fa-chevron-left"></i> ก่อนหน้า</button>
+      <span class="page-info" id="page-info">หน้า 1 / 1</span>
+      <button id="next-page-btn" class="page-btn">ถัดไป <i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+  </main>
+
+  <!-- Video Cinema Player Modal -->
+  <div id="player-modal" class="modal hidden">
+    <div class="modal-overlay" id="modal-overlay"></div>
+    <div class="modal-content">
+      <button class="close-modal-btn" id="close-modal-btn"><i class="fa-solid fa-xmark"></i></button>
+      
+      <div class="player-wrapper">
+        <div class="iframe-container" id="iframe-container">
+          <div class="player-loader" id="player-loader">
+            <i class="fa-solid fa-circle-notch fa-spin"></i>
+            <p>กำลังโหลดเล่นวิดีโอ...</p>
+          </div>
+          <!-- iframe dynamically injected here -->
+        </div>
+
+        <div class="modal-body">
+          <div class="modal-header-info">
+            <h1 id="modal-video-title" class="video-title">ชื่อคลิปวิดีโอ...</h1>
+            <div class="modal-actions">
+              <button id="modal-fav-btn" class="btn-action"><i class="fa-regular fa-heart"></i> ถูกใจ</button>
+              <a id="modal-external-link" href="#" target="_blank" rel="noopener" class="btn-action btn-outline"><i class="fa-solid fa-up-right-from-square"></i> เปิดเว็บต้นทาง</a>
+            </div>
+          </div>
+
+          <div class="modal-source-row">
+            <span id="modal-source-badge" class="source-badge">🔥 รักหี.com</span>
+            <span class="modal-upload-date"><i class="fa-regular fa-calendar"></i> อัปโหลด: <strong id="modal-date">...</strong></span>
+          </div>
+
+          <p id="modal-excerpt" class="modal-excerpt hidden"></p>
+
+          <div class="video-stats">
+            <span><i class="fa-regular fa-eye"></i> ยอดวิว: <strong id="modal-views">0</strong></span>
+            <span><i class="fa-regular fa-thumbs-up"></i> ถูกใจ: <strong id="modal-likes">0</strong></span>
+            <span><i class="fa-regular fa-clock"></i> ความยาว: <strong id="modal-duration">--:--</strong></span>
+          </div>
+
+          <div class="tags-container" id="modal-tags">
+            <!-- Tags inserted here -->
+          </div>
+
+          <div class="related-section">
+            <h3><i class="fa-solid fa-layer-group"></i> คลิปแนะนำ</h3>
+            <div class="related-grid" id="related-grid">
+              <!-- Related posts inserted here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden">
+    <i class="fa-solid fa-circle-check toast-icon"></i>
+    <span id="toast-message">บันทึกเรียบร้อย</span>
+  </div>
+
+  <footer class="footer">
+    <p>Clip Stream Hub Web Application &copy; 2026. Supporting Multi-Source Video Feeds.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
